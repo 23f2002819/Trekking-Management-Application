@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">My Bookings</h2>
+
+{% if bookings %}
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Booking ID</th>
+            <th>Trek ID</th>
+            <th>Booking Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.id }}</td>
+            <td>{{ booking.trek_id }}</td>
+            <td>{{ booking.booking_date.strftime('%d-%m-%Y') }}</td>
+            <td>
+                {% if booking.status == 'Booked' %}
+                    <span class="badge bg-success">Booked</span>
+                {% elif booking.status == 'Cancelled' %}
+                    <span class="badge bg-danger">Cancelled</span>
+                {% else %}
+                    <span class="badge bg-secondary">Completed</span>
+                {% endif %}
+            </td>
+             <td>
+                {% if booking.status == 'Booked' %}
+                    <a href="{{ url_for('user.cancel_booking', booking_id=booking.id) }}" class="btn btn-sm btn-danger">Cancel</a>
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Koi booking nahi hai abhi.</p>
+{% endif %}
+
+<a href="{{ url_for('user.dashboard') }}" class="btn btn-dark mt-3">Browse Treks</a>
+{% endblock %}
