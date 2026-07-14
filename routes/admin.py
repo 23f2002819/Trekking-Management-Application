@@ -176,3 +176,23 @@ def unblock_user(user_id):
 def bookings():
     all_bookings = Booking.query.all()
     return render_template('admin/bookings.html', bookings=all_bookings)
+
+
+@admin_bp.route('/search')
+@login_required
+@admin_required
+def search():
+    query = request.args.get('q', '')
+    
+    treks = Trek.query.filter(Trek.name.ilike(f'%{query}%')).all()
+    users = User.query.filter(
+        User.role == 'user',
+        User.name.ilike(f'%{query}%')
+    ).all()
+    staff = User.query.filter(
+        User.role == 'staff',
+        User.name.ilike(f'%{query}%')
+    ).all()
+    
+    return render_template('admin/search.html', 
+        query=query, treks=treks, users=users, staff=staff)

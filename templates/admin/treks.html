@@ -29,6 +29,9 @@
             <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
             <td>{{ trek.status }}</td>
             <td>
+                {% if trek.status == 'Pending' %}
+                    <a href="{{ url_for('admin.approve_trek', trek_id=trek.id) }}" class="btn btn-sm btn-success">Approve</a>
+                {% endif %}
                 <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-warning">Edit</a>
                 <a href="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="btn btn-sm btn-danger">Delete</a>
             </td>
