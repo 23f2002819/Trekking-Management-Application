@@ -3,36 +3,39 @@
 {% block content %}
 <h2 class="mb-4">My Bookings</h2>
 
-{% if bookings %}
+{% if booking_data %}
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
         <tr>
             <th>Booking ID</th>
-            <th>Trek ID</th>
+            <th>Trek Name</th>
+            <th>Location</th>
+            <th>Trek Status</th>
             <th>Booking Date</th>
-            <th>Status</th>
+            <th>Booking Status</th>
             <th>Action</th>
         </tr>
-
     </thead>
     <tbody>
-        {% for booking in bookings %}
+        {% for item in booking_data %}
         <tr>
-            <td>{{ booking.id }}</td>
-            <td>{{ booking.trek_id }}</td>
-            <td>{{ booking.booking_date.strftime('%d-%m-%Y') }}</td>
+            <td>{{ item.booking.id }}</td>
+            <td>{{ item.trek.name }}</td>
+            <td>{{ item.trek.location }}</td>
+            <td>{{ item.trek.status }}</td>
+            <td>{{ item.booking.booking_date.strftime('%d-%m-%Y') }}</td>
             <td>
-                {% if booking.status == 'Booked' %}
+                {% if item.booking.status == 'Booked' %}
                     <span class="badge bg-success">Booked</span>
-                {% elif booking.status == 'Cancelled' %}
+                {% elif item.booking.status == 'Cancelled' %}
                     <span class="badge bg-danger">Cancelled</span>
                 {% else %}
                     <span class="badge bg-secondary">Completed</span>
                 {% endif %}
             </td>
-             <td>
-                {% if booking.status == 'Booked' %}
-                    <a href="{{ url_for('user.cancel_booking', booking_id=booking.id) }}" class="btn btn-sm btn-danger">Cancel</a>
+            <td>
+                {% if item.booking.status == 'Booked' %}
+                    <a href="{{ url_for('user.cancel_booking', booking_id=item.booking.id) }}" class="btn btn-sm btn-danger">Cancel</a>
                 {% else %}
                     <span class="text-muted">—</span>
                 {% endif %}

@@ -104,3 +104,31 @@ def cancel_booking(booking_id):
     db.session.commit()
     print("Cancelled!")
     return redirect(url_for('user.bookings'))
+
+
+@user_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+@user_required
+def profile():
+    if request.method == 'POST':
+        current_user.name = request.form.get('name')
+        current_user.phone = request.form.get('phone')
+        db.session.commit()
+        print("Profile updated!")
+        return redirect(url_for('user.profile'))
+    return render_template('user/profile.html')
+
+@user_bp.route('/bookings')
+@login_required
+@user_required
+def bookings():
+    my_bookings = Booking.query.filter_by(user_id=current_user.id).all()
+    # har booking ke saath trek fetch karo
+    booking_data = []
+    for booking in my_bookings:
+        trek = Trek.query.get(booking.trek_id)
+        booking_data.append({
+            'booking': booking,
+            'trek': trek
+        })
+    return render_template('user/bookings.html', booking_data=booking_data)
