@@ -24,17 +24,17 @@ def dashboard():
     return render_template('staff/dashboard.html', treks=assigned_treks)
 
 
-@staff_bp.route('/trek/<int:trek_id>/update', methods=['POST'])
-@login_required
-@staff_required
-def update_trek(trek_id):
-    trek = Trek.query.get_or_404(trek_id)
-    if trek.staff_id != current_user.id:
-        return redirect(url_for('staff.dashboard'))
-    trek.available_slots = int(request.form.get('available_slots'))
-    trek.status = request.form.get('status')
-    db.session.commit()
-    return redirect(url_for('staff.dashboard'))
+# @staff_bp.route('/trek/<int:trek_id>/update', methods=['POST'])
+# @login_required
+# @staff_required
+# def update_trek(trek_id):
+#     trek = Trek.query.get_or_404(trek_id)
+#     if trek.staff_id != current_user.id:
+#         return redirect(url_for('staff.dashboard'))
+#     trek.available_slots = int(request.form.get('available_slots'))
+#     trek.status = request.form.get('status')
+#     db.session.commit()
+#     return redirect(url_for('staff.dashboard'))
 
 
 @staff_bp.route('/trek/<int:trek_id>/participants')

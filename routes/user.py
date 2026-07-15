@@ -78,12 +78,12 @@ def book_trek(trek_id):
     return redirect(url_for('user.bookings'))
 
 
-@user_bp.route('/bookings')
-@login_required
-@user_required
-def bookings():
-    my_bookings = Booking.query.filter_by(user_id=current_user.id).all()
-    return render_template('user/bookings.html', bookings=my_bookings)
+# @user_bp.route('/bookings')
+# @login_required
+# @user_required
+# def bookings():
+#     my_bookings = Booking.query.filter_by(user_id=current_user.id).all()
+#     return render_template('user/bookings.html', bookings=my_bookings)
 
 
 @user_bp.route('/cancel/<int:booking_id>')
