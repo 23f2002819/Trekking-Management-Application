@@ -7,3 +7,4 @@ viva1.txt
 index1.html
 venv/
 .env
+.venv/
