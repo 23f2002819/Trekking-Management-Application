@@ -13,6 +13,7 @@ app.config.from_object(Config)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
+
 login_manager.login_view = 'auth.login'
 
 
@@ -22,7 +23,8 @@ def load_user(user_id):
 
 
 db.init_app(app)
-
+from extensions import limiter
+limiter.init_app(app)
 app.register_blueprint(auth_bp)
 
 from routes.admin import admin_bp
