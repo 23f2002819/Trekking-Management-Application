@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: trailblaze
-      POSTGRES_PASSWORD: trailblaze_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: trailblaze
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -18,8 +18,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SECRET_KEY: dev-secret-change-me
-      DATABASE_URL: postgresql://trailblaze:trailblaze_dev@db:5432/trailblaze
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      DATABASE_URL: postgresql://trailblaze:${POSTGRES_PASSWORD}@db:5432/trailblaze
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     depends_on:
       db:
         condition: service_healthy

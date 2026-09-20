@@ -18,7 +18,8 @@ def _db_url():
 
 class Config:
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+    # SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+    SECRET_KEY = os.environ["SECRET_KEY"]
     SQLALCHEMY_DATABASE_URI = _db_url() or (
         "sqlite:///" + os.path.join(BASE_DIR, "trekking_app.db")
     )
