@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for
 from flask_login import login_required, current_user
 from models import db, User, Trek, Booking
 from functools import wraps
-
+from extensions import limiter
 user_bp = Blueprint('user', __name__)
 
 def user_required(f):
@@ -43,39 +43,36 @@ def dashboard():
     return render_template('user/dashboard.html', treks=open_treks, bookings=my_bookings)
 
 @user_bp.route('/book/<int:trek_id>')
+@limiter.limit("10 per minute")
 @login_required
 @user_required
 def book_trek(trek_id):
     trek = Trek.query.get_or_404(trek_id)
 
-    # sirf open trek book ho sakta hai
     if trek.status != 'Open':
         print("Trek open nahi hai!")
         return redirect(url_for('user.dashboard'))
 
-    # overbooking check
-    if trek.available_slots <= 0:
-        print("Slots full!")
-        return redirect(url_for('user.dashboard'))
-
-    # already booked check
     already_booked = Booking.query.filter_by(
-        user_id=current_user.id,
-        trek_id=trek_id,
-        status='Booked'
+        user_id=current_user.id, trek_id=trek_id, status='Booked'
     ).first()
     if already_booked:
         print("Already booked!")
         return redirect(url_for('user.dashboard'))
 
-    # booking karo
-    new_booking = Booking(
-        user_id=current_user.id,
-        trek_id=trek_id,
-        status='Booked'
+    # atomic: slot tabhi ghatega jab abhi bhi > 0 ho
+    updated = (
+        Trek.query
+        .filter(Trek.id == trek_id, Trek.status == 'Open', Trek.available_slots > 0)
+        .update({Trek.available_slots: Trek.available_slots - 1},
+                synchronize_session=False)
     )
-    trek.available_slots -= 1
-    db.session.add(new_booking)
+    if updated == 0:
+        db.session.rollback()
+        print("Slots full!")
+        return redirect(url_for('user.dashboard'))
+
+    db.session.add(Booking(user_id=current_user.id, trek_id=trek_id, status='Booked'))
     db.session.commit()
     print("Booked!")
     return redirect(url_for('user.bookings'))
@@ -136,8 +133,8 @@ def bookings():
         })
     return render_template('user/bookings.html', booking_data=booking_data)
 
-
 @user_bp.route('/cancel/<int:booking_id>')
+@limiter.limit("10 per minute")
 @login_required
 @user_required
 def cancel_booking(booking_id):
@@ -146,12 +143,17 @@ def cancel_booking(booking_id):
     if booking.user_id != current_user.id:
         return redirect(url_for('user.bookings'))
 
-    # trek exist karta hai toh hi slots wapas karo
-    trek = Trek.query.get(booking.trek_id)
-    if trek:
-        trek.available_slots += 1
-
-    booking.status = 'Cancelled'
+    # sirf 'Booked' wali booking cancel hogi, isliye double-cancel se slots nahi badhenge
+    cancelled = (
+        Booking.query
+        .filter_by(id=booking_id, user_id=current_user.id, status='Booked')
+        .update({Booking.status: 'Cancelled'}, synchronize_session=False)
+    )
+    if cancelled == 1:
+        Trek.query.filter_by(id=booking.trek_id).update(
+            {Trek.available_slots: Trek.available_slots + 1},
+            synchronize_session=False,
+        )
     db.session.commit()
     print("Cancelled!")
     return redirect(url_for('user.bookings'))

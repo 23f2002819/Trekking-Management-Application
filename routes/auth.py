@@ -2,18 +2,24 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User
+from extensions import limiter
 
 auth_bp = Blueprint('auth', __name__)
 
 
 
-@auth_bp.route('/register',methods=['GET','POST'])
+@auth_bp.route('/register', methods=['GET', 'POST'])
+@limiter.limit("10 per hour", methods=["POST"])
 def register():
     if request.method == 'POST':
         name = request.form.get('name')
         email = request.form.get('email')
-        password  = request.form.get('password')
+        password = request.form.get('password')
         role = request.form.get('role')
+
+        if role not in ('user', 'staff'):
+            return redirect(url_for('auth.register'))
+        
 
         is_user_exists = User.query.filter_by(email=email).first()
         if is_user_exists:
@@ -33,7 +39,8 @@ def register():
         return redirect(url_for('auth.login'))
     return render_template('auth/register.html')
 
-@auth_bp.route('/login',methods=['GET','POST'])
+@auth_bp.route('/login', methods=['GET', 'POST'])
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     if request.method == 'POST':
         password = request.form.get('password')
