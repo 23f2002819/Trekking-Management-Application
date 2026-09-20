@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trailblaze
+      POSTGRES_PASSWORD: trailblaze_dev
+      POSTGRES_DB: trailblaze
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trailblaze -d trailblaze"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: dev-secret-change-me
+      DATABASE_URL: postgresql://trailblaze:trailblaze_dev@db:5432/trailblaze
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
