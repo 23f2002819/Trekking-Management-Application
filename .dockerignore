@@ -1,0 +1,9 @@
+.git
+__pycache__/
+*.pyc
+*.db
+*.pdf
+viva1.txt
+index1.html
+venv/
+.env
