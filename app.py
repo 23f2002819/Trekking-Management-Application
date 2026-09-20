@@ -11,6 +11,10 @@ from routes.auth import auth_bp
 app = Flask(__name__)
 app.config.from_object(Config)
 
+if os.environ.get("BEHIND_PROXY") == "1":
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 login_manager = LoginManager()
 login_manager.init_app(app)
 
@@ -41,6 +45,11 @@ from flask import redirect, url_for
 @app.route('/')
 def index():
     return redirect(url_for('auth.login'))
+
+@app.route('/health')
+def health():
+    return {"status": "ok"}, 200
+
 
 if __name__ == '__main__':
     app.run(debug=True)
