@@ -2,7 +2,7 @@ import os
 
 # app import hone se pehle env set hona zaroori hai
 os.environ["SECRET_KEY"] = "test-secret"
-os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite://")
 os.environ.pop("REDIS_URL", None)
 
 import pytest

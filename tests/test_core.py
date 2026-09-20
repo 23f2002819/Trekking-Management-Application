@@ -105,3 +105,40 @@ def test_login_is_rate_limited(client):
         assert codes[5] == 429
     finally:
         limiter.enabled = False
+
+import os
+import threading
+import pytest
+
+pg_only = pytest.mark.skipif(
+    not os.environ.get("TEST_DATABASE_URL", "").startswith("postgresql"),
+    reason="needs Postgres",
+)
+
+
+@pg_only
+def test_concurrent_booking_last_slot(app):
+    n = 8
+    for i in range(n):
+        make_user(f"u{i}@x.com")
+    tid = make_trek(slots=1)
+    clients = []
+    for i in range(n):
+        c = app.test_client()
+        login(c, f"u{i}@x.com")
+        clients.append(c)
+
+    barrier = threading.Barrier(n)
+
+    def fire(c):
+        barrier.wait()  # sab threads ek saath chhootenge
+        c.get(f"/user/book/{tid}")
+
+    threads = [threading.Thread(target=fire, args=(c,)) for c in clients]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert booked_count(tid) == 1
+    assert slots(tid) == 0
